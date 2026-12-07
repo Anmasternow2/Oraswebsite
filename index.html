@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf6ff">
+  <title>A little countdown for us</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #583b45;
+      --muted: #9c7782;
+      --rose: #d66b83;
+      --rose-dark: #b94e69;
+      --paper: rgba(255, 255, 255, .76);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 18px;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(199, 226, 255, .9), transparent 34%),
+        radial-gradient(ellipse at 88% 82%, rgba(211, 235, 255, .8), transparent 36%),
+        #edf6ff;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+
+    .card {
+      position: relative;
+      width: min(100%, 620px);
+      padding: clamp(32px, 7vw, 64px) clamp(22px, 7vw, 64px) 42px;
+      text-align: center;
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 30px;
+      box-shadow: 0 24px 80px rgba(139, 75, 91, .12);
+      backdrop-filter: blur(12px);
+    }
+
+    .heart {
+      display: inline-grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      margin-bottom: 18px;
+      color: white;
+      background: linear-gradient(145deg, #f295a3, #d45e7a);
+      border-radius: 20px;
+      box-shadow: 0 10px 24px rgba(212, 94, 122, .25);
+      transform: rotate(-6deg);
+    }
+
+    .heart svg { width: 28px; height: 28px; }
+
+    .eyebrow {
+      margin: 0 0 11px;
+      color: var(--rose-dark);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 8vw, 3.5rem);
+      font-weight: 400;
+      letter-spacing: -.045em;
+      line-height: 1.08;
+    }
+
+    .intro {
+      max-width: 360px;
+      margin: 15px auto 30px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 26px;
+    }
+
+    .time-box {
+      padding: 18px 6px 15px;
+      background: #fff9f8;
+      border: 1px solid #f7e8e8;
+      border-radius: 17px;
+    }
+
+    .number {
+      display: block;
+      color: var(--rose-dark);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 6vw, 2.45rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .unit {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .date-note {
+      min-height: 22px;
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .tease-message {
+      margin: -14px 0 18px;
+      color: var(--rose-dark);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .return-prompt {
+      margin: 0 0 14px;
+      color: var(--rose-dark);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+    }
+
+    body.wrong-date .card > .heart,
+    body.wrong-date .card > .eyebrow,
+    body.wrong-date #countdown-view > h1,
+    body.wrong-date #countdown-view > .intro,
+    body.wrong-date #countdown-view > .love-game,
+    body.wrong-date #date-form,
+    body.wrong-date .footer {
+      display: none;
+    }
+
+    .christmas-title {
+      margin: 0 0 12px;
+      color: #a52e43;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 10vw, 4.5rem);
+      font-weight: 400;
+      letter-spacing: -.05em;
+      line-height: 1;
+    }
+
+    .christmas-greeting {
+      margin: 0 0 24px;
+      color: #286347;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.5rem, 6vw, 2.2rem);
+    }
+
+    body.christmas {
+      --ink: #315343;
+      --muted: #647d70;
+      --rose: #a52e43;
+      --rose-dark: #843044;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(255, 255, 255, .9), transparent 34%),
+        radial-gradient(ellipse at 88% 82%, rgba(210, 235, 220, .85), transparent 36%),
+        #dceee4;
+    }
+
+    body.christmas .card {
+      background: rgba(255, 252, 245, .9);
+      border-color: rgba(255, 255, 255, .95);
+      box-shadow: 0 24px 80px rgba(34, 79, 56, .18);
+    }
+
+    body.christmas .heart {
+      background: linear-gradient(145deg, #d65b69, #a52e43);
+      box-shadow: 0 10px 24px rgba(165, 46, 67, .25);
+    }
+
+    .snowfall {
+      position: fixed;
+      z-index: 2;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -2rem;
+      color: rgba(255, 255, 255, .95);
+      font-size: clamp(1rem, 2.6vw, 1.8rem);
+      text-shadow: 0 1px 5px rgba(53, 105, 78, .25);
+      animation: snowfall linear infinite;
+    }
+
+    .snowflake:nth-child(1) { left: 5%; animation-duration: 11s; }
+    .snowflake:nth-child(2) { left: 16%; animation-duration: 15s; animation-delay: -7s; }
+    .snowflake:nth-child(3) { left: 28%; animation-duration: 12s; animation-delay: -3s; }
+    .snowflake:nth-child(4) { left: 39%; animation-duration: 17s; animation-delay: -11s; }
+    .snowflake:nth-child(5) { left: 51%; animation-duration: 13s; animation-delay: -5s; }
+    .snowflake:nth-child(6) { left: 63%; animation-duration: 16s; animation-delay: -9s; }
+    .snowflake:nth-child(7) { left: 74%; animation-duration: 12s; animation-delay: -2s; }
+    .snowflake:nth-child(8) { left: 86%; animation-duration: 18s; animation-delay: -13s; }
+    .snowflake:nth-child(9) { left: 95%; animation-duration: 14s; animation-delay: -6s; }
+
+    @keyframes snowfall {
+      to { transform: translate3d(35px, 110vh, 0) rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake { animation: none; top: 8%; }
+      .snowflake:nth-child(even) { top: 18%; }
+    }
+
+    .anniversary-letter {
+      max-width: 470px;
+      margin: 0 auto 30px;
+      padding: clamp(24px, 6vw, 40px);
+      text-align: left;
+      background: #fff9f6;
+      border: 1px solid #f4dfdc;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(139, 75, 91, .08);
+    }
+
+    .anniversary-letter p {
+      margin: 0 0 15px;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    .anniversary-letter p:last-child { margin-bottom: 0; }
+
+    .celebration-title {
+      margin: 0 0 24px;
+      color: var(--rose-dark);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.8rem, 11vw, 5rem);
+      font-weight: 400;
+      letter-spacing: -.05em;
+      line-height: 1;
+    }
+
+    .love-game {
+      margin-top: 30px;
+      padding: 23px 18px;
+      background: #fff3f3;
+      border: 1px solid #f7e1e4;
+      border-radius: 20px;
+    }
+
+    .love-game h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+    }
+
+    .game-prompt {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .love-message {
+      min-height: 28px;
+      margin: 16px 0 0;
+      color: var(--rose-dark);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .date-form {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input, button {
+      min-height: 44px;
+      border-radius: 999px;
+      font: inherit;
+    }
+
+    input {
+      padding: 0 16px;
+      color: var(--ink);
+      background: white;
+      border: 1px solid #efd9dc;
+    }
+
+    button {
+      padding: 0 20px;
+      color: white;
+      background: var(--rose);
+      border: 0;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 650;
+      transition: background .2s, transform .2s;
+    }
+
+    button:hover { background: var(--rose-dark); transform: translateY(-1px); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #e7a3b2; outline-offset: 3px; }
+
+    .footer {
+      margin: 28px 0 0;
+      color: #b38d96;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: .92rem;
+      font-style: italic;
+    }
+
+    @media (max-width: 380px) {
+      .countdown { gap: 6px; }
+      .time-box { padding-inline: 2px; }
+      .unit { font-size: .59rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="heart" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+      </svg>
+    </div>
+    <p class="eyebrow">A little something for us</p>
+    <div id="countdown-view">
+      <section class="countdown" aria-label="Time until our next anniversary">
+        <div class="time-box"><span class="number" id="days">—</span><span class="unit">Days</span></div>
+        <div class="time-box"><span class="number" id="hours">—</span><span class="unit">Hours</span></div>
+        <div class="time-box"><span class="number" id="minutes">—</span><span class="unit">Minutes</span></div>
+        <div class="time-box"><span class="number" id="seconds">—</span><span class="unit">Seconds</span></div>
+      </section>
+      <p class="tease-message" id="tease-message" hidden>You can't wait, can you? 😂</p>
+      <button id="date-return" type="button" hidden>Return</button>
+      <p class="date-note" id="date-note">Set your special date to start the countdown.</p>
+      <h1>Our next anniversary</h1>
+      <p class="intro">Every day with you is my favorite. Here's to all the lovely ones still to come.</p>
+      <section class="love-game" id="love-game" hidden>
+        <h2>A tiny love-note game</h2>
+        <p class="game-prompt">Press the button to find a little reminder of how much I love you.</p>
+        <button id="message-button" type="button">Show me a love note</button>
+        <p class="love-message" id="love-message" aria-live="polite"></p>
+      </section>
+    </div>
+    <section id="anniversary-celebration" aria-labelledby="celebration-title" hidden>
+      <h1 class="celebration-title" id="celebration-title">Happy Anniversary!</h1>
+      <div class="anniversary-letter">
+        <p>My love,</p>
+        <p>Today is all about celebrating us and how lucky I feel to have you by my side. Thank you for every laugh, every little moment, and for making ordinary days feel special.</p>
+        <p>I love the life we're building together, and I can't wait for all the memories still ahead of us. Happy anniversary, sweetheart. I love you, today and every day.</p>
+        <p>Always yours ♡</p>
+      </div>
+    </section>
+    <section id="christmas-celebration" aria-labelledby="christmas-title" hidden>
+      <h1 class="christmas-title" id="christmas-title">Happy 10 Month Anniversary!</h1>
+      <p class="christmas-greeting">Merry Christmas! 🎄</p>
+      <div class="anniversary-letter">
+        <p>My love,</p>
+        <p>Ten wonderful months with you, and I still feel so lucky to call you mine. Thank you for all the laughter, warmth, and little moments that make my world brighter.</p>
+        <p>Wishing my favorite person the merriest Christmas. I love you so much, and I can't wait for all the memories we'll make together.</p>
+        <p>Merry Christmas and happy ten months, babe ♡</p>
+      </div>
+      <button id="christmas-return" type="button">Return</button>
+    </section>
+    <p class="return-prompt" id="return-prompt" hidden>Add the correct date, babe 😊</p>
+    <form class="date-form" id="date-form">
+      <label for="anniversary-date" class="visually-hidden">Our anniversary date</label>
+      <input id="anniversary-date" type="date" required>
+      <button type="submit">Set our date</button>
+    </form>
+    <p class="footer">Made with love, just for you ♡</p>
+  </main>
+  <div class="snowfall" id="snowfall" aria-hidden="true" hidden>
+    <span class="snowflake">❄</span><span class="snowflake">❅</span><span class="snowflake">❆</span>
+    <span class="snowflake">❄</span><span class="snowflake">❅</span><span class="snowflake">❆</span>
+    <span class="snowflake">❄</span><span class="snowflake">❅</span><span class="snowflake">❆</span>
+  </div>
+  <style>
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+  <script>
+    const form = document.getElementById("date-form");
+    const dateInput = document.getElementById("anniversary-date");
+    const note = document.getElementById("date-note");
+    const teaseMessage = document.getElementById("tease-message");
+    const dateReturn = document.getElementById("date-return");
+    const returnPrompt = document.getElementById("return-prompt");
+    const countdownView = document.getElementById("countdown-view");
+    const celebration = document.getElementById("anniversary-celebration");
+    const christmasCelebration = document.getElementById("christmas-celebration");
+    const snowfall = document.getElementById("snowfall");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const loveGame = document.getElementById("love-game");
+    const loveMessage = document.getElementById("love-message");
+    const messages = [
+      "You are my favorite plot twist.",
+      "Your laugh is my favorite sound.",
+      "You make ordinary days feel like magic.",
+      "If I could choose again, I would choose you.",
+      "My favorite place is right next to you.",
+      "I still get butterflies thinking of you.",
+      "I love the little life we're making together.",
+      "Just a reminder: you are very, very loved."
+    ];
+    let messageBag = [];
+    let lastMessage = "";
+    let isEditingDate = false;
+    const fields = {
+      days: document.getElementById("days"),
+      hours: document.getElementById("hours"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds")
+    };
+
+    function parseLocalDate(value) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      if (!match) return null;
+      const year = Number(match[1]);
+      const month = Number(match[2]) - 1;
+      const day = Number(match[3]);
+      const date = new Date(year, month, day);
+      return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day
+        ? { year, month, day }
+        : null;
+    }
+
+    function isSpecialDate(date) {
+      return date.day === 25 && [0, 1, 11].includes(date.month);
+    }
+
+    function nextSpecialDate(now) {
+      const specialMonths = [0, 1, 11];
+      const candidates = specialMonths.map(function (month) {
+        return new Date(now.getFullYear(), month, 25);
+      }).filter(function (date) {
+        return date > now;
+      });
+      if (candidates.length === 0) {
+        return new Date(now.getFullYear() + 1, 0, 25);
+      }
+      return candidates[0];
+    }
+
+    function updateCountdown() {
+      const selectedDate = parseLocalDate(dateInput.value);
+      if (!selectedDate) {
+        document.body.classList.remove("wrong-date");
+        document.body.classList.remove("christmas");
+        themeColor.content = "#edf6ff";
+        countdownView.hidden = false;
+        celebration.hidden = true;
+        christmasCelebration.hidden = true;
+        snowfall.hidden = true;
+        loveGame.hidden = true;
+        note.hidden = false;
+        teaseMessage.hidden = true;
+        dateReturn.hidden = true;
+        returnPrompt.hidden = !isEditingDate;
+        note.textContent = "Set your special date to start the countdown.";
+        return;
+      }
+
+      const now = new Date();
+      const validSpecialDate = isSpecialDate(selectedDate);
+      const isEditing = isEditingDate;
+      let target = validSpecialDate
+        ? new Date(selectedDate.year, selectedDate.month, selectedDate.day)
+        : nextSpecialDate(now);
+      if (validSpecialDate && target <= now) {
+        target = new Date(selectedDate.year + 1, selectedDate.month, selectedDate.day);
+      }
+
+      const hasReachedDate = now >= target;
+      const isChristmasDate = selectedDate.month === 11 && selectedDate.day === 25;
+      const isAnniversaryToday = hasReachedDate && validSpecialDate && !isChristmasDate;
+      const isChristmasToday = hasReachedDate && validSpecialDate && isChristmasDate;
+      const isCelebrationToday = hasReachedDate;
+      const isWrongDate = !validSpecialDate && !isEditing;
+      document.body.classList.toggle("wrong-date", isWrongDate);
+      document.body.classList.toggle("christmas", isChristmasToday);
+      themeColor.content = isChristmasToday ? "#dceee4" : "#edf6ff";
+      note.hidden = isCelebrationToday || isWrongDate || isEditing;
+      teaseMessage.hidden = !isWrongDate || isEditing;
+      dateReturn.hidden = !isWrongDate;
+      returnPrompt.hidden = !isEditing;
+      countdownView.hidden = isCelebrationToday;
+      celebration.hidden = !isAnniversaryToday;
+      christmasCelebration.hidden = !isChristmasToday;
+      snowfall.hidden = !isChristmasToday;
+      loveGame.hidden = isCelebrationToday || isWrongDate;
+      if (isCelebrationToday) return;
+
+      const remaining = Math.max(0, target.getTime() - now.getTime());
+      const totalSeconds = Math.floor(remaining / 1000);
+      fields.days.textContent = Math.floor(totalSeconds / 86400);
+      fields.hours.textContent = String(Math.floor(totalSeconds / 3600) % 24).padStart(2, "0");
+      fields.minutes.textContent = String(Math.floor(totalSeconds / 60) % 60).padStart(2, "0");
+      fields.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
+      note.textContent = "Counting down to " + target.toLocaleDateString(undefined, {
+        month: "long", day: "numeric", year: "numeric"
+      });
+    }
+
+    function showNewMessage() {
+      if (messageBag.length === 0) {
+        messageBag = messages.slice();
+        for (let i = messageBag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [messageBag[i], messageBag[j]] = [messageBag[j], messageBag[i]];
+        }
+        if (messageBag.length > 1 && messageBag[messageBag.length - 1] === lastMessage) {
+          [messageBag[0], messageBag[messageBag.length - 1]] =
+            [messageBag[messageBag.length - 1], messageBag[0]];
+        }
+      }
+      lastMessage = messageBag.pop();
+      loveMessage.textContent = lastMessage;
+    }
+
+    document.getElementById("message-button").addEventListener("click", showNewMessage);
+
+    dateReturn.addEventListener("click", function () {
+      isEditingDate = true;
+      updateCountdown();
+      dateInput.focus();
+    });
+
+    document.getElementById("christmas-return").addEventListener("click", function () {
+      dateInput.value = "";
+      localStorage.removeItem("our-anniversary-date");
+      updateCountdown();
+      dateInput.focus();
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!parseLocalDate(dateInput.value)) {
+        dateInput.reportValidity();
+        return;
+      }
+      isEditingDate = false;
+      localStorage.setItem("our-anniversary-date", dateInput.value);
+      updateCountdown();
+    });
+
+    const savedDate = localStorage.getItem("our-anniversary-date");
+    if (savedDate && parseLocalDate(savedDate)) dateInput.value = savedDate;
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
