@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#edf6ff">
+  <meta name="theme-color" content="#173b32">
   <title>A little countdown for us</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #583b45;
-      --muted: #9c7782;
-      --rose: #d66b83;
-      --rose-dark: #b94e69;
-      --paper: rgba(255, 255, 255, .76);
+      --ink: #38291f;
+      --muted: #78644d;
+      --rose: #8d2938;
+      --rose-dark: #70212e;
+      --paper: #f7efd9;
+      --gold: #c49a4a;
     }
 
     * { box-sizing: border-box; }
@@ -26,22 +27,22 @@
       overflow-x: hidden;
       color: var(--ink);
       background:
-        radial-gradient(ellipse at 12% 18%, rgba(199, 226, 255, .9), transparent 34%),
-        radial-gradient(ellipse at 88% 82%, rgba(211, 235, 255, .8), transparent 36%),
-        #edf6ff;
-      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+        radial-gradient(ellipse at 12% 18%, rgba(78, 123, 91, .55), transparent 36%),
+        radial-gradient(ellipse at 88% 82%, rgba(141, 41, 56, .28), transparent 38%),
+        #173b32;
+      font-family: Georgia, "Times New Roman", serif;
     }
 
     .card {
       position: relative;
-      width: min(100%, 620px);
+      width: min(100%, 820px);
       padding: clamp(32px, 7vw, 64px) clamp(22px, 7vw, 64px) 42px;
       text-align: center;
-      background: var(--paper);
-      border: 1px solid rgba(255, 255, 255, .9);
-      border-radius: 30px;
-      box-shadow: 0 24px 80px rgba(139, 75, 91, .12);
-      backdrop-filter: blur(12px);
+      background:
+        linear-gradient(rgba(247, 239, 217, .97), rgba(241, 229, 198, .97));
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(5, 23, 18, .38), inset 0 0 0 5px rgba(196, 154, 74, .13);
     }
 
     .heart {
@@ -51,13 +52,26 @@
       height: 58px;
       margin-bottom: 18px;
       color: white;
-      background: linear-gradient(145deg, #f295a3, #d45e7a);
+      background: linear-gradient(145deg, #a63c47, #70212e);
       border-radius: 20px;
-      box-shadow: 0 10px 24px rgba(212, 94, 122, .25);
+      border: 2px solid #d2ae66;
+      box-shadow: 0 10px 24px rgba(82, 33, 25, .24);
       transform: rotate(-6deg);
     }
 
     .heart svg { width: 28px; height: 28px; }
+
+    .top-portrait {
+      display: block;
+      width: min(100%, 360px);
+      aspect-ratio: 4 / 3;
+      margin: 0 auto 18px;
+      object-fit: cover;
+      object-position: center 35%;
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(26, 54, 38, .3);
+    }
 
     .eyebrow {
       margin: 0 0 11px;
@@ -85,6 +99,29 @@
       line-height: 1.65;
     }
 
+    .anime-couple {
+      display: block;
+      width: auto;
+      height: clamp(190px, 30vw, 260px);
+      max-width: 100%;
+      margin: 0 auto 8px;
+      object-fit: contain;
+      padding: 4px;
+      background: #e8d6a9;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(26, 54, 38, .3);
+      animation: couple-float 3.5s ease-in-out infinite;
+    }
+
+    @keyframes couple-float {
+      50% { transform: translateY(-5px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anime-couple { animation: none; }
+    }
+
     .countdown {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -94,9 +131,10 @@
 
     .time-box {
       padding: 18px 6px 15px;
-      background: #fff9f8;
-      border: 1px solid #f7e8e8;
-      border-radius: 17px;
+      background: #fbf5e6;
+      border: 1px solid #d7c391;
+      border-radius: 12px;
+      box-shadow: inset 0 1px 5px rgba(88, 63, 30, .08);
     }
 
     .number {
@@ -124,32 +162,6 @@
       font-size: .9rem;
     }
 
-    .tease-message {
-      margin: -14px 0 18px;
-      color: var(--rose-dark);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.1rem;
-      font-style: italic;
-      font-weight: 600;
-    }
-
-    .return-prompt {
-      margin: 0 0 14px;
-      color: var(--rose-dark);
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-    }
-
-    body.wrong-date .card > .heart,
-    body.wrong-date .card > .eyebrow,
-    body.wrong-date #countdown-view > h1,
-    body.wrong-date #countdown-view > .intro,
-    body.wrong-date #countdown-view > .love-game,
-    body.wrong-date #date-form,
-    body.wrong-date .footer {
-      display: none;
-    }
-
     .christmas-title {
       margin: 0 0 12px;
       color: #a52e43;
@@ -166,6 +178,18 @@
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(1.5rem, 6vw, 2.2rem);
     }
+
+    .christmas-video {
+      width: min(100%, 480px);
+      max-height: 70vh;
+      margin: 0 auto 24px;
+      background: #193b2b;
+      border: 5px solid white;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(34, 79, 56, .18);
+    }
+
+    .christmas-video:not([hidden]) { display: block; }
 
     body.christmas {
       --ink: #315343;
@@ -230,10 +254,10 @@
       margin: 0 auto 30px;
       padding: clamp(24px, 6vw, 40px);
       text-align: left;
-      background: #fff9f6;
-      border: 1px solid #f4dfdc;
-      border-radius: 20px;
-      box-shadow: 0 12px 32px rgba(139, 75, 91, .08);
+      background: #fbf5e6;
+      border: 1px solid #d7c391;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(73, 52, 23, .12);
     }
 
     .anniversary-letter p {
@@ -259,9 +283,9 @@
     .love-game {
       margin-top: 30px;
       padding: 23px 18px;
-      background: #fff3f3;
-      border: 1px solid #f7e1e4;
-      border-radius: 20px;
+      background: #eee3c5;
+      border: 1px solid #d7c391;
+      border-radius: 14px;
     }
 
     .love-game h2 {
@@ -304,23 +328,23 @@
     input {
       padding: 0 16px;
       color: var(--ink);
-      background: white;
-      border: 1px solid #efd9dc;
+      background: #fbf5e6;
+      border: 1px solid #c8b47e;
     }
 
     button {
       padding: 0 20px;
       color: white;
-      background: var(--rose);
-      border: 0;
+      background: #285a42;
+      border: 1px solid #c49a4a;
       cursor: pointer;
       font-size: .9rem;
       font-weight: 650;
       transition: background .2s, transform .2s;
     }
 
-    button:hover { background: var(--rose-dark); transform: translateY(-1px); }
-    button:focus-visible, input:focus-visible { outline: 3px solid #e7a3b2; outline-offset: 3px; }
+    button:hover { background: #1d4533; transform: translateY(-1px); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #d9b866; outline-offset: 3px; }
 
     .footer {
       margin: 28px 0 0;
@@ -339,6 +363,7 @@
 </head>
 <body>
   <main class="card">
+    <img class="top-portrait" src="countdown-portrait.jpeg" alt="Anime portrait above the countdown">
     <div class="heart" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="currentColor">
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
@@ -346,14 +371,13 @@
     </div>
     <p class="eyebrow">A little something for us</p>
     <div id="countdown-view">
+      <img class="anime-couple" src="countdown-character.jpeg" alt="Anime character for the countdown screen">
       <section class="countdown" aria-label="Time until our next anniversary">
         <div class="time-box"><span class="number" id="days">—</span><span class="unit">Days</span></div>
         <div class="time-box"><span class="number" id="hours">—</span><span class="unit">Hours</span></div>
         <div class="time-box"><span class="number" id="minutes">—</span><span class="unit">Minutes</span></div>
         <div class="time-box"><span class="number" id="seconds">—</span><span class="unit">Seconds</span></div>
       </section>
-      <p class="tease-message" id="tease-message" hidden>You can't wait, can you? 😂</p>
-      <button id="date-return" type="button" hidden>Return</button>
       <p class="date-note" id="date-note">Set your special date to start the countdown.</p>
       <h1>Our next anniversary</h1>
       <p class="intro">Every day with you is my favorite. Here's to all the lovely ones still to come.</p>
@@ -382,9 +406,12 @@
         <p>Wishing my favorite person the merriest Christmas. I love you so much, and I can't wait for all the memories we'll make together.</p>
         <p>Merry Christmas and happy ten months, babe ♡</p>
       </div>
-      <button id="christmas-return" type="button">Return</button>
     </section>
-    <p class="return-prompt" id="return-prompt" hidden>Add the correct date, babe 😊</p>
+    <video class="christmas-video" id="celebration-video" controls preload="metadata" playsinline aria-label="A video for you" hidden>
+      <source src="christmas-video.mp4" type="video/mp4">
+      Your browser does not support embedded videos.
+    </video>
+    <button id="christmas-return" type="button" hidden>Return</button>
     <form class="date-form" id="date-form">
       <label for="anniversary-date" class="visually-hidden">Our anniversary date</label>
       <input id="anniversary-date" type="date" required>
@@ -414,12 +441,11 @@
     const form = document.getElementById("date-form");
     const dateInput = document.getElementById("anniversary-date");
     const note = document.getElementById("date-note");
-    const teaseMessage = document.getElementById("tease-message");
-    const dateReturn = document.getElementById("date-return");
-    const returnPrompt = document.getElementById("return-prompt");
     const countdownView = document.getElementById("countdown-view");
     const celebration = document.getElementById("anniversary-celebration");
     const christmasCelebration = document.getElementById("christmas-celebration");
+    const celebrationVideo = document.getElementById("celebration-video");
+    const christmasReturn = document.getElementById("christmas-return");
     const snowfall = document.getElementById("snowfall");
     const themeColor = document.querySelector('meta[name="theme-color"]');
     const loveGame = document.getElementById("love-game");
@@ -436,7 +462,6 @@
     ];
     let messageBag = [];
     let lastMessage = "";
-    let isEditingDate = false;
     const fields = {
       days: document.getElementById("days"),
       hours: document.getElementById("hours"),
@@ -456,70 +481,40 @@
         : null;
     }
 
-    function isSpecialDate(date) {
-      return date.day === 25 && [0, 1, 11].includes(date.month);
-    }
-
-    function nextSpecialDate(now) {
-      const specialMonths = [0, 1, 11];
-      const candidates = specialMonths.map(function (month) {
-        return new Date(now.getFullYear(), month, 25);
-      }).filter(function (date) {
-        return date > now;
-      });
-      if (candidates.length === 0) {
-        return new Date(now.getFullYear() + 1, 0, 25);
-      }
-      return candidates[0];
-    }
-
     function updateCountdown() {
       const selectedDate = parseLocalDate(dateInput.value);
       if (!selectedDate) {
-        document.body.classList.remove("wrong-date");
         document.body.classList.remove("christmas");
-        themeColor.content = "#edf6ff";
+        themeColor.content = "#173b32";
         countdownView.hidden = false;
         celebration.hidden = true;
         christmasCelebration.hidden = true;
+        celebrationVideo.hidden = true;
+        christmasReturn.hidden = true;
         snowfall.hidden = true;
         loveGame.hidden = true;
         note.hidden = false;
-        teaseMessage.hidden = true;
-        dateReturn.hidden = true;
-        returnPrompt.hidden = !isEditingDate;
         note.textContent = "Set your special date to start the countdown.";
         return;
       }
 
       const now = new Date();
-      const validSpecialDate = isSpecialDate(selectedDate);
-      const isEditing = isEditingDate;
-      let target = validSpecialDate
-        ? new Date(selectedDate.year, selectedDate.month, selectedDate.day)
-        : nextSpecialDate(now);
-      if (validSpecialDate && target <= now) {
-        target = new Date(selectedDate.year + 1, selectedDate.month, selectedDate.day);
-      }
-
+      const target = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
       const hasReachedDate = now >= target;
       const isChristmasDate = selectedDate.month === 11 && selectedDate.day === 25;
-      const isAnniversaryToday = hasReachedDate && validSpecialDate && !isChristmasDate;
-      const isChristmasToday = hasReachedDate && validSpecialDate && isChristmasDate;
+      const isAnniversaryToday = hasReachedDate && !isChristmasDate;
+      const isChristmasToday = hasReachedDate && isChristmasDate;
       const isCelebrationToday = hasReachedDate;
-      const isWrongDate = !validSpecialDate && !isEditing;
-      document.body.classList.toggle("wrong-date", isWrongDate);
       document.body.classList.toggle("christmas", isChristmasToday);
-      themeColor.content = isChristmasToday ? "#dceee4" : "#edf6ff";
-      note.hidden = isCelebrationToday || isWrongDate || isEditing;
-      teaseMessage.hidden = !isWrongDate || isEditing;
-      dateReturn.hidden = !isWrongDate;
-      returnPrompt.hidden = !isEditing;
+      themeColor.content = isChristmasToday ? "#dceee4" : "#173b32";
+      note.hidden = isCelebrationToday;
       countdownView.hidden = isCelebrationToday;
       celebration.hidden = !isAnniversaryToday;
       christmasCelebration.hidden = !isChristmasToday;
+      celebrationVideo.hidden = !isCelebrationToday;
+      christmasReturn.hidden = !isChristmasToday;
       snowfall.hidden = !isChristmasToday;
-      loveGame.hidden = isCelebrationToday || isWrongDate;
+      loveGame.hidden = isCelebrationToday;
       if (isCelebrationToday) return;
 
       const remaining = Math.max(0, target.getTime() - now.getTime());
@@ -551,13 +546,7 @@
 
     document.getElementById("message-button").addEventListener("click", showNewMessage);
 
-    dateReturn.addEventListener("click", function () {
-      isEditingDate = true;
-      updateCountdown();
-      dateInput.focus();
-    });
-
-    document.getElementById("christmas-return").addEventListener("click", function () {
+    christmasReturn.addEventListener("click", function () {
       dateInput.value = "";
       localStorage.removeItem("our-anniversary-date");
       updateCountdown();
@@ -570,7 +559,6 @@
         dateInput.reportValidity();
         return;
       }
-      isEditingDate = false;
       localStorage.setItem("our-anniversary-date", dateInput.value);
       updateCountdown();
     });
