@@ -22,7 +22,8 @@
       min-height: 100vh;
       margin: 0;
       display: grid;
-      place-items: center;
+      align-items: safe center;
+      justify-items: center;
       padding: 28px 18px;
       overflow-x: hidden;
       color: var(--ink);
@@ -44,6 +45,19 @@
       border-radius: 24px;
       box-shadow: 0 24px 80px rgba(5, 23, 18, .38), inset 0 0 0 5px rgba(196, 154, 74, .13);
     }
+
+    .santa-hat {
+      position: absolute;
+      z-index: 3;
+      top: 8px;
+      right: 14px;
+      width: 64px;
+      height: 58px;
+      transform: rotate(18deg);
+      filter: drop-shadow(0 5px 5px rgba(40, 23, 15, .25));
+    }
+
+    .santa-hat svg { display: block; width: 100%; height: 100%; }
 
     .heart {
       display: inline-grid;
@@ -71,6 +85,31 @@
       border: 3px solid var(--gold);
       border-radius: 18px;
       box-shadow: 0 12px 28px rgba(26, 54, 38, .3);
+    }
+
+    .countdown-pictures {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 24px);
+      margin: 0 auto 24px;
+    }
+
+    .countdown-pictures .top-portrait,
+    .countdown-pictures .anime-couple {
+      width: min(42%, 300px);
+      height: clamp(170px, 27vw, 260px);
+      margin: 0;
+      flex: 0 1 300px;
+    }
+
+    .countdown-pictures .top-portrait {
+      object-position: center 35%;
+    }
+
+    .countdown-pictures .anime-couple {
+      object-fit: cover;
+      object-position: center 35%;
     }
 
     .eyebrow {
@@ -178,18 +217,6 @@
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(1.5rem, 6vw, 2.2rem);
     }
-
-    .christmas-video {
-      width: min(100%, 480px);
-      max-height: 70vh;
-      margin: 0 auto 24px;
-      background: #193b2b;
-      border: 5px solid white;
-      border-radius: 18px;
-      box-shadow: 0 12px 32px rgba(34, 79, 56, .18);
-    }
-
-    .christmas-video:not([hidden]) { display: block; }
 
     body.christmas {
       --ink: #315343;
@@ -363,7 +390,17 @@
 </head>
 <body>
   <main class="card">
-    <img class="top-portrait" src="21e540f3-ef2d-4487-b9a9-026be84fbcc1.jpg" alt="Anime portrait above the countdown">
+    <div class="santa-hat" id="santa-hat" aria-hidden="true">
+      <svg viewBox="0 0 88 76">
+        <path d="M12 56C19 27 39 9 61 8c0 20 7 36 20 46l-69 2Z" fill="#b52d36" stroke="#81222b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M9 55c18 4 48 2 72-4l5 13c-22 8-54 10-76 3L9 55Z" fill="#fff9eb" stroke="#d8cdb5" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="64" cy="8" r="9" fill="#fff9eb" stroke="#d8cdb5" stroke-width="3"/>
+      </svg>
+    </div>
+    <div class="countdown-pictures">
+      <img class="top-portrait" src="countdown-portrait.jpeg" alt="Anime portrait">
+      <img class="anime-couple" src="countdown-character.jpeg" alt="Another anime character">
+    </div>
     <div class="heart" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="currentColor">
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
@@ -371,7 +408,6 @@
     </div>
     <p class="eyebrow">A little something for us</p>
     <div id="countdown-view">
-      <img class="anime-couple" src="" alt="Anime character for the countdown screen">
       <section class="countdown" aria-label="Time until our next anniversary">
         <div class="time-box"><span class="number" id="days">—</span><span class="unit">Days</span></div>
         <div class="time-box"><span class="number" id="hours">—</span><span class="unit">Hours</span></div>
@@ -401,16 +437,12 @@
       <h1 class="christmas-title" id="christmas-title">Happy 10 Month Anniversary!</h1>
       <p class="christmas-greeting">Merry Christmas! 🎄</p>
       <div class="anniversary-letter">
-        <p>My love,</p>
-        <p>Ten wonderful months with you, and I still feel so lucky to call you mine. Thank you for all the laughter, warmth, and little moments that make my world brighter.</p>
-        <p>Wishing my favorite person the merriest Christmas. I love you so much, and I can't wait for all the memories we'll make together.</p>
-        <p>Merry Christmas and happy ten months, babe ♡</p>
+        <p>Merry Christmas, my love! 🎄</p>
+        <p>Ten wonderful months with you have filled my life with laughter, warmth, and so many little moments I treasure. You make even ordinary days feel magical, and I'm so grateful to have you by my side.</p>
+        <p>I hope your Christmas is as lovely and special as you are. I can't wait for all the memories and adventures still ahead of us.</p>
+        <p>Happy ten months, babe. I love you today, at Christmas, and every day after. ♡</p>
       </div>
     </section>
-    <video class="christmas-video" id="celebration-video" controls preload="metadata" playsinline aria-label="A video for you" hidden>
-      <source src="christmas-video.mp4" type="video/mp4">
-      Your browser does not support embedded videos.
-    </video>
     <button id="christmas-return" type="button" hidden>Return</button>
     <form class="date-form" id="date-form">
       <label for="anniversary-date" class="visually-hidden">Our anniversary date</label>
@@ -444,9 +476,9 @@
     const countdownView = document.getElementById("countdown-view");
     const celebration = document.getElementById("anniversary-celebration");
     const christmasCelebration = document.getElementById("christmas-celebration");
-    const celebrationVideo = document.getElementById("celebration-video");
     const christmasReturn = document.getElementById("christmas-return");
     const snowfall = document.getElementById("snowfall");
+    const santaHat = document.getElementById("santa-hat");
     const themeColor = document.querySelector('meta[name="theme-color"]');
     const loveGame = document.getElementById("love-game");
     const loveMessage = document.getElementById("love-message");
@@ -489,9 +521,9 @@
         countdownView.hidden = false;
         celebration.hidden = true;
         christmasCelebration.hidden = true;
-        celebrationVideo.hidden = true;
         christmasReturn.hidden = true;
-        snowfall.hidden = true;
+        snowfall.hidden = false;
+        santaHat.hidden = false;
         loveGame.hidden = true;
         note.hidden = false;
         note.textContent = "Set your special date to start the countdown.";
@@ -511,9 +543,9 @@
       countdownView.hidden = isCelebrationToday;
       celebration.hidden = !isAnniversaryToday;
       christmasCelebration.hidden = !isChristmasToday;
-      celebrationVideo.hidden = !isCelebrationToday;
       christmasReturn.hidden = !isChristmasToday;
-      snowfall.hidden = !isChristmasToday;
+      snowfall.hidden = isCelebrationToday && !isChristmasToday;
+      santaHat.hidden = isCelebrationToday;
       loveGame.hidden = isCelebrationToday;
       if (isCelebrationToday) return;
 
